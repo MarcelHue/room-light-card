@@ -72,6 +72,23 @@ export const actionsStyles = css`
     background: none;
   }
 
+  .mode {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mode-title {
+    font-size: 0.9em;
+    color: var(--secondary-text-color);
+  }
+
+  .mode .options button {
+    flex: 0 1 auto;
+    min-height: 40px;
+  }
+
+  .options button.selected,
   .options button.run {
     background: var(--primary-color);
     color: var(--text-primary-color, #fff);

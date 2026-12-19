@@ -26,6 +26,10 @@ export const setHueSaturation = (hass, entityId, hue, saturation) =>
 export const runScript = (hass, entityId, variables = {}) =>
   hass.callService('script', 'turn_on', { entity_id: entityId, variables });
 
+/** Works for input_select and select alike; both domains offer select_option. */
+export const selectOption = (hass, entityId, option) =>
+  hass.callService(entityId.split('.')[0], 'select_option', { entity_id: entityId, option });
+
 export const activateScene = (hass, entityId) => hass.callService('scene', 'turn_on', { entity_id: entityId });
 
 /**

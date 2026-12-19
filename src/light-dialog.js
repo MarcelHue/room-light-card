@@ -14,7 +14,7 @@ function headerClass(gradient) {
 }
 
 /**
- * Popup with the room's scenes and scripts, and every light on its own row.
+ * Popup with the room's modes, scenes and scripts, and every light on its own row.
  * Uses the native <dialog>: it sits in the top layer, so no dashboard stacking context can cut it off.
  */
 class RoomLightDialog extends LitElement {
@@ -60,6 +60,7 @@ class RoomLightDialog extends LitElement {
             .hass=${this.hass}
             .scenes=${this.resolved.scenes}
             .scripts=${this.resolved.scripts}
+            .modes=${this.resolved.modes}
             .areaName=${this.areaName}
           ></room-light-actions>
           <section class="lights">

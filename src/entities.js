@@ -3,6 +3,12 @@ import { Source } from './const.js';
 const LIGHT_DOMAIN = 'light';
 const SCENE_DOMAIN = 'scene';
 const SCRIPT_DOMAIN = 'script';
+/**
+ * Selection helpers (e.g. a room's lighting mode) are collected from the area. Device selects and on/off helpers
+ * only by hand: areas also hold internal flags such as "CO2 too high" that are no controls.
+ */
+const MODE_AUTO_DOMAIN = 'input_select';
+const MODE_DOMAINS = ['input_select', 'select', 'input_boolean'];
 /** What `include` may add to the light list; included scripts go to the scenes and scripts instead. */
 const MANUAL_LIGHT_DOMAINS = ['light', 'switch'];
 
@@ -118,12 +124,19 @@ export function candidateScenes(hass, config, lightIds) {
   return [...found].sort(byName(hass));
 }
 
+/** Lighting modes: selection helpers of the area plus selects and on/off helpers added by hand. */
+export function candidateModes(hass, config) {
+  const found = new Set(entitiesInArea(hass, config.area, MODE_AUTO_DOMAIN));
+  includedOf(hass, config, MODE_DOMAINS).forEach((entityId) => found.add(entityId));
+  return [...found].sort(byName(hass));
+}
+
 /**
- * Lights, scenes and scripts the card shows.
+ * Lights, scenes, scripts and modes the card shows.
  * A light that is a member of a listed group is nested under that group instead of standing alone,
  * so the same lamp never appears twice.
  * @returns {{ lights: {entityId: string, members: string[]}[], scenes: string[], scripts: string[],
- *   lightIds: string[] }}
+ *   modes: string[], lightIds: string[] }}
  */
 export function resolveCard(hass, config) {
   const excluded = new Set(config.exclude ?? []);
@@ -137,5 +150,6 @@ export function resolveCard(hass, config) {
   const topLevel = lights.filter((light) => !nested.has(light.entityId));
   const scenes = candidateScenes(hass, config, lightIds).filter((entityId) => !excluded.has(entityId));
   const scripts = candidateScripts(hass, config).filter((entityId) => !excluded.has(entityId));
-  return { lights: topLevel, scenes, scripts, lightIds };
+  const modes = candidateModes(hass, config).filter((entityId) => !excluded.has(entityId));
+  return { lights: topLevel, scenes, scripts, modes, lightIds };
 }

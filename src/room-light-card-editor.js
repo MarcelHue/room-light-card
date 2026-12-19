@@ -2,7 +2,13 @@ import { html, LitElement, nothing } from 'lit';
 import { defineElement } from './define-element.js';
 import { CARD_TYPE } from './const.js';
 import { editorStyles } from './editor-styles.js';
-import { candidateLights, candidateScenes, candidateScripts, displayName } from './entities.js';
+import {
+  candidateLights,
+  candidateModes,
+  candidateScenes,
+  candidateScripts,
+  displayName,
+} from './entities.js';
 import { FORM_LABELS, FORM_SCHEMA } from './editor-schema.js';
 
 /** Config keys whose empty value is dropped instead of being saved as "" or []. */
@@ -64,6 +70,7 @@ class RoomLightCardEditor extends LitElement {
       lights,
       scenes: candidateScenes(this.hass, this.config, lights),
       scripts: candidateScripts(this.hass, this.config),
+      modes: candidateModes(this.hass, this.config),
     };
   }
 
@@ -80,14 +87,22 @@ class RoomLightCardEditor extends LitElement {
         .computeHelper=${(schema) => FORM_LABELS[schema.name]?.helper}
         @value-changed=${this.formChanged}
       ></ha-form>
+      ${this.renderFound()}
+    `;
+  }
+
+  renderFound() {
+    const candidates = this.candidates ?? { lights: [], modes: [], scenes: [], scripts: [] };
+    return html`
       <div class="found">
         <div class="found-header">
           <span>Gefunden – Häkchen entfernen, um etwas auszublenden</span>
           <button @click=${this.loadCandidates}>Aktuelle Treffer laden</button>
         </div>
-        ${this.renderChecklist('Lichter', this.candidates?.lights ?? [])}
-        ${this.renderChecklist('Szenen', this.candidates?.scenes ?? [])}
-        ${this.renderChecklist('Skripte', this.candidates?.scripts ?? [])}
+        ${this.renderChecklist('Lichter', candidates.lights)}
+        ${this.renderChecklist('Modi und Merker', candidates.modes)}
+        ${this.renderChecklist('Szenen', candidates.scenes)}
+        ${this.renderChecklist('Skripte', candidates.scripts)}
       </div>
     `;
   }

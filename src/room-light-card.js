@@ -79,7 +79,7 @@ class RoomLightCard extends LitElement {
     const isCached = this.resolvedCache?.key.every((part, index) => part === key[index]);
     if (!isCached) {
       const value = resolveCard(this.hass, this.config);
-      const ownIds = [...value.lightIds, ...leafLightIds(value), ...value.scenes, ...value.scripts];
+      const ownIds = [...value.lightIds, ...leafLightIds(value), ...value.scenes, ...value.scripts, ...value.modes];
       const watchedIds = new Set([...ownIds, this.config.group]);
       this.resolvedCache = { key, value, watchedIds };
     }

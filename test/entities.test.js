@@ -99,3 +99,14 @@ test('scripts come from the area and from include, never from the light list', (
   assert.deepEqual(new Set(resolved.scripts), new Set(['script.wohnzimmer_kino', 'script.weihnachten']));
   assert.ok(!resolved.lightIds.includes('script.weihnachten'));
 });
+
+test('modes are selection helpers of the area; device selects only via include', () => {
+  const hass = makeHass();
+  hass.entities['input_select.wohnzimmer_modus'] = { area_id: 'wohnzimmer' };
+  hass.states['input_select.wohnzimmer_modus'] = state('input_select.wohnzimmer_modus', { options: ['A', 'B'] });
+  hass.entities['select.wled_preset'] = { area_id: 'wohnzimmer' };
+  hass.states['select.wled_preset'] = state('select.wled_preset', { options: ['std'] });
+  assert.deepEqual(resolveCard(hass, { area: 'wohnzimmer' }).modes, ['input_select.wohnzimmer_modus']);
+  const withInclude = resolveCard(hass, { area: 'wohnzimmer', include: ['select.wled_preset'] });
+  assert.deepEqual(new Set(withInclude.modes), new Set(['input_select.wohnzimmer_modus', 'select.wled_preset']));
+});

@@ -1,5 +1,8 @@
 import { Source } from './const.js';
 
+/** Entities that may be added by hand: sockets with a lamp, scripts, modes and on/off helpers. */
+const INCLUDE_DOMAINS = ['light', 'switch', 'script', 'input_select', 'select', 'input_boolean'];
+
 /** ha-form schema of the card editor; the exclude list has its own checklist below the form. */
 export const FORM_SCHEMA = [
   { name: 'area', selector: { area: {} } },
@@ -26,7 +29,12 @@ export const FORM_SCHEMA = [
     ],
   },
   { name: 'show_switch', selector: { boolean: {} } },
-  { name: 'include', selector: { entity: { multiple: true, filter: { domain: ['light', 'switch', 'script'] } } } },
+  {
+    name: 'include',
+    selector: {
+      entity: { multiple: true, filter: { domain: INCLUDE_DOMAINS } },
+    },
+  },
 ];
 
 export const FORM_LABELS = {
@@ -38,6 +46,7 @@ export const FORM_LABELS = {
   show_switch: { label: 'Schalter auf der Kachel', helper: 'Aus: Antippen der Kachel öffnet nur das Popup.' },
   include: {
     label: 'Zusätzlich anzeigen',
-    helper: 'Steckdosen mit Lampe oder Skripte; Skripte mit diesem Bereich erscheinen von selbst.',
+    helper: 'Steckdosen mit Lampe, Skripte, Modi (Auswahlen) oder Merker (An/Aus-Helfer); '
+      + 'Skripte und Modi des Bereichs kommen von selbst.',
   },
 };
