@@ -69,7 +69,7 @@ class RoomLightCardEditor extends LitElement {
     return html`
       <ha-form
         .hass=${this.hass}
-        .data=${this.config}
+        .data=${{ show_switch: true, ...this.config }}
         .schema=${FORM_SCHEMA}
         .computeLabel=${(schema) => FORM_LABELS[schema.name]?.label ?? schema.name}
         .computeHelper=${(schema) => FORM_LABELS[schema.name]?.helper}

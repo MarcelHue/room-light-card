@@ -7,6 +7,7 @@
   "scripts": {
     "build": "esbuild src/room-light-card.js --bundle --minify --format=esm --target=es2021 --outfile=dist/room-light-card.js",
     "watch": "esbuild src/room-light-card.js --bundle --format=esm --target=es2021 --outfile=dist/room-light-card.js --watch",
+    "deploy": "node scripts/deploy.mjs",
     "lint": "eslint .",
     "test": "node --test \"test/**/*.test.js\""
   },

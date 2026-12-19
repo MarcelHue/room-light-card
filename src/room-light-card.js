@@ -1,19 +1,18 @@
-import { html, LitElement } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { cardStyles } from './card-styles.js';
 import { CARD_TYPE, CARD_VERSION } from './const.js';
 import { candidateLights, resolveCard } from './entities.js';
 import './light-dialog.js';
-import { averageBrightness, displayRgb, isOn, perceivedLightness, rgbCss } from './light-state.js';
+import { tileAppearance } from './card-background.js';
+import { averageBrightness, isOn } from './light-state.js';
 import './room-light-card-editor.js';
 import { setPower } from './services.js';
 
-const MAX_GRADIENT_COLORS = 4;
-const GRADIENT_ALPHA = 0.85;
 const DEFAULT_ICON = 'mdi:lightbulb-group';
-const GRID_COLUMNS = 6;
-const GRID_ROWS = 2;
+const CARD_SIZE = 2;
+/** Full width by default, like the stacked room tiles it replaces; the height follows the content. */
+const GRID_COLUMNS = 12;
 const GRID_MIN_COLUMNS = 3;
-const BRIGHT_BACKGROUND_THRESHOLD = 0.65;
 
 /** Lamps that are actually switched: group members instead of the group itself, each once. */
 export function leafLightIds(resolved) {
@@ -50,11 +49,11 @@ class RoomLightCard extends LitElement {
   }
 
   getCardSize() {
-    return GRID_ROWS;
+    return CARD_SIZE;
   }
 
   getGridOptions() {
-    return { columns: GRID_COLUMNS, rows: GRID_ROWS, min_columns: GRID_MIN_COLUMNS, min_rows: 1 };
+    return { columns: GRID_COLUMNS, min_columns: GRID_MIN_COLUMNS };
   }
 
   get areaName() {
@@ -104,18 +103,16 @@ class RoomLightCard extends LitElement {
     const leafStates = leafIds.map((entityId) => this.hass.states[entityId]).filter(Boolean);
     const onStates = leafStates.filter(isOn);
     const mainSwitchIds = this.config.group ? [this.config.group] : resolved.lights.map((light) => light.entityId);
+    const appearance = tileAppearance(onStates);
+    const showSwitch = this.config.show_switch !== false;
     return html`
-      <ha-card class=${this.cardClass(onStates)} style=${this.backgroundStyle(onStates)}>
-        <button class="body" @click=${this.openDialog}>
+      <ha-card class=${appearance.className} style=${appearance.style}>
+        <button class="body ${showSwitch ? 'with-switch' : ''}" @click=${this.openDialog}>
           <ha-icon class="icon" .icon=${this.icon}></ha-icon>
           <span class="title">${this.title}</span>
           <span class="summary">${this.summary(onStates, leafStates)}</span>
         </button>
-        <button
-          class="power ${onStates.length > 0 ? 'on' : ''}"
-          aria-label="Alle ein/aus"
-          @click=${() => setPower(this.hass, mainSwitchIds, onStates.length === 0)}
-        ><span class="knob"></span></button>
+        ${showSwitch ? this.renderSwitch(mainSwitchIds, onStates.length > 0) : nothing}
       </ha-card>
       <room-light-dialog
         .hass=${this.hass}
@@ -127,6 +124,16 @@ class RoomLightCard extends LitElement {
     `;
   }
 
+  renderSwitch(mainSwitchIds, isAnyOn) {
+    return html`
+      <button
+        class="power ${isAnyOn ? 'on' : ''}"
+        aria-label="Alle ein/aus"
+        @click=${() => setPower(this.hass, mainSwitchIds, !isAnyOn)}
+      ><span class="knob"></span></button>
+    `;
+  }
+
   summary(onStates, leafStates) {
     if (onStates.length === 0) {
       return leafStates.length === 0 ? 'Keine Lichter' : 'Alle aus';
@@ -135,26 +142,6 @@ class RoomLightCard extends LitElement {
       return `Alle an · ${averageBrightness(onStates)} %`;
     }
     return `${onStates.length} von ${leafStates.length} an · ${averageBrightness(onStates)} %`;
-  }
-
-  /** "bright" switches to dark text, so a warm white background stays readable. */
-  cardClass(onStates) {
-    if (onStates.length === 0) {
-      return '';
-    }
-    const lightness = onStates.reduce((sum, stateObj) => sum + perceivedLightness(displayRgb(stateObj)), 0);
-    return lightness / onStates.length > BRIGHT_BACKGROUND_THRESHOLD ? 'on bright' : 'on';
-  }
-
-  /** The colors of the lamps that are on, as a gradient: the room at a glance. */
-  backgroundStyle(onStates) {
-    const colors = [...new Set(onStates.map((stateObj) => rgbCss(displayRgb(stateObj), GRADIENT_ALPHA)))];
-    const used = colors.slice(0, MAX_GRADIENT_COLORS);
-    if (used.length === 0) {
-      return '';
-    }
-    const stops = used.length === 1 ? [used[0], used[0]] : used;
-    return `background: linear-gradient(135deg, ${stops.join(', ')})`;
   }
 
   openDialog() {
