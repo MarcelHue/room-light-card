@@ -1,4 +1,5 @@
 // Builds the card and puts it straight into the SommerLab Home Assistant for live testing, without a release.
+// It overwrites the copy the Marketplace installed (the next Marketplace update replaces it again).
 // Needs the SSH alias "ha" (Advanced SSH add-on). The Lovelace resource gets a new ?v= so browsers reload it.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -7,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 
 const SSH_HOST = 'ha';
-const TARGET_DIR = '/config/www/room-light-card';
-const RESOURCE_PATH = '/local/room-light-card/room-light-card.js';
+const TARGET_DIR = '/config/www/community/room-light-card';
+const RESOURCE_PATH = '/local/community/room-light-card/room-light-card.js';
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bundlePath = join(repoRoot, 'dist', 'room-light-card.js');
 
@@ -53,6 +54,9 @@ await build({
   target: 'es2021',
   outfile: bundlePath,
 });
-ssh(`sudo mkdir -p ${TARGET_DIR} && sudo tee ${TARGET_DIR}/room-light-card.js >/dev/null`, readFileSync(bundlePath));
+// HA serves the .gz next to the file when the browser accepts it, so it has to be renewed as well.
+const target = `${TARGET_DIR}/room-light-card.js`;
+const upload = `sudo mkdir -p ${TARGET_DIR} && sudo tee ${target} >/dev/null && sudo gzip -kf ${target}`;
+ssh(upload, readFileSync(bundlePath));
 const url = updateResource(Date.now());
 console.log(`Deployed ${url} – reload the dashboard page.`);
