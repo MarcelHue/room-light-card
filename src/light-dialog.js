@@ -1,4 +1,5 @@
 import { html, LitElement } from 'lit';
+import { defineElement } from './define-element.js';
 import { dialogStyles } from './dialog-styles.js';
 import './light-actions.js';
 import { isOn } from './light-state.js';
@@ -100,4 +101,4 @@ class RoomLightDialog extends LitElement {
   }
 }
 
-customElements.define('room-light-dialog', RoomLightDialog);
+defineElement('room-light-dialog', RoomLightDialog);

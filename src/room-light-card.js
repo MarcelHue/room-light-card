@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from 'lit';
+import { defineElement } from './define-element.js';
 import { cardStyles } from './card-styles.js';
 import { CARD_TYPE, CARD_VERSION } from './const.js';
 import { candidateLights, resolveCard } from './entities.js';
@@ -151,14 +152,16 @@ class RoomLightCard extends LitElement {
   }
 }
 
-customElements.define(CARD_TYPE, RoomLightCard);
+defineElement(CARD_TYPE, RoomLightCard);
 
 window.customCards = window.customCards ?? [];
-window.customCards.push({
-  type: CARD_TYPE,
-  name: 'Room Light Card',
-  description: 'Lichter und Szenen eines Raums, Popup mit Schiebern statt Farbrad.',
-  preview: true,
-});
+if (!window.customCards.some((card) => card.type === CARD_TYPE)) {
+  window.customCards.push({
+    type: CARD_TYPE,
+    name: 'Room Light Card',
+    description: 'Lichter und Szenen eines Raums, Popup mit Schiebern statt Farbrad.',
+    preview: true,
+  });
+}
 
 console.info(`%c ROOM-LIGHT-CARD %c ${CARD_VERSION} `, 'background:#ffb74d;color:#000', 'background:#333;color:#fff');

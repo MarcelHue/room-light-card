@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from 'lit';
+import { defineElement } from './define-element.js';
 import { ControlMode, DEFAULT_COLOR_SATURATION, HUE_MAX, PERCENT_MAX, SLIDER_THROTTLE_MS } from './const.js';
 import { controlsStyles } from './controls-styles.js';
 import {
@@ -185,4 +186,4 @@ class RoomLightControls extends LitElement {
   }
 }
 
-customElements.define('room-light-controls', RoomLightControls);
+defineElement('room-light-controls', RoomLightControls);

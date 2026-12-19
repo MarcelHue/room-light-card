@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from 'lit';
+import { defineElement } from './define-element.js';
 import { CARD_TYPE } from './const.js';
 import { editorStyles } from './editor-styles.js';
 import { candidateLights, candidateScenes, candidateScripts, displayName } from './entities.js';
@@ -140,4 +141,4 @@ class RoomLightCardEditor extends LitElement {
   }
 }
 
-customElements.define(`${CARD_TYPE}-editor`, RoomLightCardEditor);
+defineElement(`${CARD_TYPE}-editor`, RoomLightCardEditor);

@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from 'lit';
+import { defineElement } from './define-element.js';
 import { actionsStyles } from './actions-styles.js';
 import { displayName } from './entities.js';
 import { isOn } from './light-state.js';
@@ -122,4 +123,4 @@ class RoomLightActions extends LitElement {
   }
 }
 
-customElements.define('room-light-actions', RoomLightActions);
+defineElement('room-light-actions', RoomLightActions);

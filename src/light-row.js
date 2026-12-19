@@ -1,4 +1,5 @@
 import { html, LitElement, nothing } from 'lit';
+import { defineElement } from './define-element.js';
 import { displayName, domainOf } from './entities.js';
 import './light-controls.js';
 import {
@@ -145,4 +146,4 @@ class RoomLightRow extends LitElement {
   }
 }
 
-customElements.define('room-light-row', RoomLightRow);
+defineElement('room-light-row', RoomLightRow);
