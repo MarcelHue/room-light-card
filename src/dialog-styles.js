@@ -8,8 +8,8 @@ export const dialogStyles = css`
     overflow-y: auto;
     overscroll-behavior: contain;
     border: none;
-    border-radius: var(--ha-card-border-radius, 16px);
-    background: var(--card-background-color, #1c1c1c);
+    border-radius: 16px;
+    background: rgb(23, 23, 23);
     color: var(--primary-text-color);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   }
@@ -29,7 +29,17 @@ export const dialogStyles = css`
     }
   }
 
+  /* Same idea as hue-like-light-card: the room gradient at 25 % behind the content, gone after 70 %. */
+  .tint {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+    mask-image: linear-gradient(rgba(255, 255, 255, 0.25) 0%, transparent 70%);
+  }
+
   .content {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -37,9 +47,24 @@ export const dialogStyles = css`
   }
 
   header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 8px;
+    min-height: 72px;
+    padding: 0 16px 0 8px;
+    color: #fff;
+  }
+
+  header.off {
+    background: rgb(102, 102, 102);
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  header.bright {
+    color: rgba(0, 0, 0, 0.7);
   }
 
   h2 {
@@ -60,12 +85,11 @@ export const dialogStyles = css`
     padding: 0 16px;
     border: none;
     border-radius: 20px;
-    background: var(--secondary-background-color);
+    background: rgba(0, 0, 0, 0.25);
   }
 
-  .all.on {
-    background: var(--primary-color);
-    color: var(--text-primary-color, #fff);
+  .bright .all {
+    background: rgba(255, 255, 255, 0.45);
   }
 
   .close {

@@ -10,6 +10,10 @@ export const rowStyles = css`
     align-items: center;
     gap: 8px;
     min-height: 56px;
+    margin: 2px 0;
+    padding-right: 8px;
+    border-radius: 12px;
+    transition: background 0.3s;
   }
 
   .row.unavailable {

@@ -27,19 +27,29 @@ function shadeShadow(onStates) {
 }
 
 /**
- * Inline style and class of the tile for the lamps that are on.
- * "bright" switches to dark text, so a warm white background stays readable.
+ * The colors of the lamps that are on as a CSS gradient, or undefined when all are off.
+ * `isBright` asks for dark text, so a warm white background stays readable.
  */
-export function tileAppearance(onStates) {
+export function roomGradient(onStates) {
   if (onStates.length === 0) {
-    return { className: 'off', style: `box-shadow: ${OFF_INNER_SHADOW}, ${DROP_SHADOW}` };
+    return undefined;
   }
   const colors = [...new Set(onStates.map((stateObj) => rgbCss(displayRgb(stateObj))))].slice(0, MAX_GRADIENT_COLORS);
   const lightness = onStates.reduce((sum, stateObj) => sum + perceivedLightness(displayRgb(stateObj)), 0);
-  const isBright = lightness / onStates.length > BRIGHT_BACKGROUND_THRESHOLD;
-  const background = `linear-gradient(${GRADIENT_ANGLE_DEG}deg, ${gradientStops(colors)})`;
   return {
-    className: isBright ? 'on bright' : 'on',
-    style: `background: ${background}; box-shadow: ${shadeShadow(onStates)}`,
+    background: `linear-gradient(${GRADIENT_ANGLE_DEG}deg, ${gradientStops(colors)})`,
+    isBright: lightness / onStates.length > BRIGHT_BACKGROUND_THRESHOLD,
+  };
+}
+
+/** Inline style and class of the tile. */
+export function tileAppearance(onStates) {
+  const gradient = roomGradient(onStates);
+  if (!gradient) {
+    return { className: 'off', style: `box-shadow: ${OFF_INNER_SHADOW}, ${DROP_SHADOW}` };
+  }
+  return {
+    className: gradient.isBright ? 'on bright' : 'on',
+    style: `background: ${gradient.background}; box-shadow: ${shadeShadow(onStates)}`,
   };
 }

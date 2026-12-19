@@ -8,6 +8,13 @@ import { activateScene, setPower } from './services.js';
 /** Feedback on a tapped scene tile lasts this long. */
 const SCENE_FLASH_MS = 800;
 
+function headerClass(gradient) {
+  if (!gradient) {
+    return 'off';
+  }
+  return gradient.isBright ? 'on bright' : 'on';
+}
+
 /**
  * Popup with the room's scenes and every light on its own row.
  * Uses the native <dialog>: it sits in the top layer, so no dashboard stacking context can cut it off.
@@ -19,6 +26,7 @@ class RoomLightDialog extends LitElement {
     areaName: { attribute: false },
     resolved: { attribute: false },
     mainSwitchIds: { attribute: false },
+    gradient: { attribute: false },
     activatedScene: { state: true },
     isOpen: { state: true },
   };
@@ -45,19 +53,12 @@ class RoomLightDialog extends LitElement {
     if (!this.isOpen || !this.hass || !this.resolved) {
       return html`<dialog></dialog>`;
     }
-    const anyOn = this.mainSwitchIds.some((entityId) => isOn(this.hass.states[entityId]));
+    const tint = this.gradient ? `background: ${this.gradient.background}` : '';
     return html`
       <dialog @click=${this.closeOnBackdrop} @close=${() => (this.isOpen = false)}>
+        <div class="tint" style=${tint}></div>
+        ${this.renderHeader(tint)}
         <div class="content">
-          <header>
-            <h2>${this.title}</h2>
-            <button class="all ${anyOn ? 'on' : ''}" @click=${() => setPower(this.hass, this.mainSwitchIds, !anyOn)}>
-              ${anyOn ? 'Alle aus' : 'Alle an'}
-            </button>
-            <button class="close" aria-label="Schließen" @click=${this.close}>
-              <ha-icon icon="mdi:close"></ha-icon>
-            </button>
-          </header>
           ${this.renderScenes()}
           <section class="lights">
             ${this.resolved.lights.map((light) => html`
@@ -71,6 +72,22 @@ class RoomLightDialog extends LitElement {
           </section>
         </div>
       </dialog>
+    `;
+  }
+
+  /** The header carries the room's gradient like the tile; the same gradient fades out behind the content. */
+  renderHeader(tint) {
+    const anyOn = this.mainSwitchIds.some((entityId) => isOn(this.hass.states[entityId]));
+    return html`
+      <header class=${headerClass(this.gradient)} style=${tint}>
+        <button class="close" aria-label="Schließen" @click=${this.close}>
+          <ha-icon icon="mdi:close"></ha-icon>
+        </button>
+        <h2>${this.title}</h2>
+        <button class="all ${anyOn ? 'on' : ''}" @click=${() => setPower(this.hass, this.mainSwitchIds, !anyOn)}>
+          ${anyOn ? 'Alle aus' : 'Alle an'}
+        </button>
+      </header>
     `;
   }
 

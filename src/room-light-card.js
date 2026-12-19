@@ -3,7 +3,7 @@ import { cardStyles } from './card-styles.js';
 import { CARD_TYPE, CARD_VERSION } from './const.js';
 import { candidateLights, resolveCard } from './entities.js';
 import './light-dialog.js';
-import { tileAppearance } from './card-background.js';
+import { roomGradient, tileAppearance } from './card-background.js';
 import { averageBrightness, isOn } from './light-state.js';
 import './room-light-card-editor.js';
 import { setPower } from './services.js';
@@ -120,6 +120,7 @@ class RoomLightCard extends LitElement {
         .areaName=${this.areaName}
         .resolved=${resolved}
         .mainSwitchIds=${mainSwitchIds}
+        .gradient=${roomGradient(onStates)}
       ></room-light-dialog>
     `;
   }

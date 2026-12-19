@@ -17,6 +17,8 @@ import { ControlMode } from './const.js';
 const GROUP_ICON = 'mdi:lightbulb-group';
 const SWITCH_ICON = 'mdi:power-socket-de';
 const ICON_GLOW_ALPHA = 0.35;
+/** Each lamp row is tinted in its own color, like the light tiles of hue-like-light-card. */
+const ROW_TINT_ALPHA = 0.16;
 
 /** One light, switch or light group: name, state, on/off switch; tap expands the sliders. */
 class RoomLightRow extends LitElement {
@@ -49,7 +51,7 @@ class RoomLightRow extends LitElement {
     const unavailable = isUnavailable(stateObj);
     const canExpand = this.canExpand(stateObj);
     return html`
-      <div class="row ${unavailable ? 'unavailable' : ''}">
+      <div class="row ${unavailable ? 'unavailable' : ''}" style=${this.rowTint(stateObj)}>
         <button class="main" ?disabled=${!canExpand} @click=${() => (this.isExpanded = !this.isExpanded)}>
           ${this.renderIcon(stateObj)}
           <span class="text">
@@ -67,6 +69,11 @@ class RoomLightRow extends LitElement {
       </div>
       ${this.isExpanded && canExpand ? this.renderDetails() : nothing}
     `;
+  }
+
+  rowTint(stateObj) {
+    const rgb = displayRgb(stateObj);
+    return rgb ? `background: ${rgbCss(rgb, ROW_TINT_ALPHA)}` : '';
   }
 
   canExpand(stateObj) {
