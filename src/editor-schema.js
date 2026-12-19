@@ -26,7 +26,7 @@ export const FORM_SCHEMA = [
     ],
   },
   { name: 'show_switch', selector: { boolean: {} } },
-  { name: 'include', selector: { entity: { multiple: true, filter: { domain: ['light', 'switch'] } } } },
+  { name: 'include', selector: { entity: { multiple: true, filter: { domain: ['light', 'switch', 'script'] } } } },
 ];
 
 export const FORM_LABELS = {
@@ -36,5 +36,8 @@ export const FORM_LABELS = {
   name: { label: 'Name (optional)' },
   icon: { label: 'Symbol (optional)' },
   show_switch: { label: 'Schalter auf der Kachel', helper: 'Aus: Antippen der Kachel öffnet nur das Popup.' },
-  include: { label: 'Zusätzlich anzeigen', helper: 'z. B. Steckdosen, an denen eine Lampe hängt.' },
+  include: {
+    label: 'Zusätzlich anzeigen',
+    helper: 'Steckdosen mit Lampe oder Skripte; Skripte mit diesem Bereich erscheinen von selbst.',
+  },
 };

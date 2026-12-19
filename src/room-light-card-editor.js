@@ -1,7 +1,7 @@
 import { html, LitElement, nothing } from 'lit';
 import { CARD_TYPE } from './const.js';
 import { editorStyles } from './editor-styles.js';
-import { candidateLights, candidateScenes, displayName } from './entities.js';
+import { candidateLights, candidateScenes, candidateScripts, displayName } from './entities.js';
 import { FORM_LABELS, FORM_SCHEMA } from './editor-schema.js';
 
 /** Config keys whose empty value is dropped instead of being saved as "" or []. */
@@ -59,7 +59,11 @@ class RoomLightCardEditor extends LitElement {
   /** Snapshot of what the card finds right now, ignoring the exclude list. */
   loadCandidates() {
     const lights = candidateLights(this.hass, this.config);
-    this.candidates = { lights, scenes: candidateScenes(this.hass, this.config, lights) };
+    this.candidates = {
+      lights,
+      scenes: candidateScenes(this.hass, this.config, lights),
+      scripts: candidateScripts(this.hass, this.config),
+    };
   }
 
   render() {
@@ -82,6 +86,7 @@ class RoomLightCardEditor extends LitElement {
         </div>
         ${this.renderChecklist('Lichter', this.candidates?.lights ?? [])}
         ${this.renderChecklist('Szenen', this.candidates?.scenes ?? [])}
+        ${this.renderChecklist('Skripte', this.candidates?.scripts ?? [])}
       </div>
     `;
   }

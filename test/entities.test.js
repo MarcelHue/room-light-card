@@ -88,3 +88,14 @@ test('an excluded lamp disappears from its group as well', () => {
 test('display name drops the area prefix', () => {
   assert.equal(displayName(makeHass(), 'light.wohnzimmer_sofa', 'Wohnzimmer'), 'Sofa');
 });
+
+test('scripts come from the area and from include, never from the light list', () => {
+  const hass = makeHass();
+  hass.entities['script.wohnzimmer_kino'] = { area_id: 'wohnzimmer' };
+  hass.states['script.wohnzimmer_kino'] = state('script.wohnzimmer_kino');
+  hass.states['script.weihnachten'] = state('script.weihnachten');
+  const config = { area: 'wohnzimmer', include: ['script.weihnachten'] };
+  const resolved = resolveCard(hass, config);
+  assert.deepEqual(new Set(resolved.scripts), new Set(['script.wohnzimmer_kino', 'script.weihnachten']));
+  assert.ok(!resolved.lightIds.includes('script.weihnachten'));
+});

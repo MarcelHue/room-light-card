@@ -1,12 +1,9 @@
-import { html, LitElement, nothing } from 'lit';
-import { displayName } from './entities.js';
+import { html, LitElement } from 'lit';
 import { dialogStyles } from './dialog-styles.js';
+import './light-actions.js';
 import { isOn } from './light-state.js';
 import './light-row.js';
-import { activateScene, setPower } from './services.js';
-
-/** Feedback on a tapped scene tile lasts this long. */
-const SCENE_FLASH_MS = 800;
+import { setPower } from './services.js';
 
 function headerClass(gradient) {
   if (!gradient) {
@@ -16,7 +13,7 @@ function headerClass(gradient) {
 }
 
 /**
- * Popup with the room's scenes and every light on its own row.
+ * Popup with the room's scenes and scripts, and every light on its own row.
  * Uses the native <dialog>: it sits in the top layer, so no dashboard stacking context can cut it off.
  */
 class RoomLightDialog extends LitElement {
@@ -27,7 +24,6 @@ class RoomLightDialog extends LitElement {
     resolved: { attribute: false },
     mainSwitchIds: { attribute: false },
     gradient: { attribute: false },
-    activatedScene: { state: true },
     isOpen: { state: true },
   };
 
@@ -59,7 +55,12 @@ class RoomLightDialog extends LitElement {
         <div class="tint" style=${tint}></div>
         ${this.renderHeader(tint)}
         <div class="content">
-          ${this.renderScenes()}
+          <room-light-actions
+            .hass=${this.hass}
+            .scenes=${this.resolved.scenes}
+            .scripts=${this.resolved.scripts}
+            .areaName=${this.areaName}
+          ></room-light-actions>
           <section class="lights">
             ${this.resolved.lights.map((light) => html`
               <room-light-row
@@ -89,31 +90,6 @@ class RoomLightDialog extends LitElement {
         </button>
       </header>
     `;
-  }
-
-  renderScenes() {
-    if (this.resolved.scenes.length === 0) {
-      return nothing;
-    }
-    return html`
-      <section class="scenes">
-        ${this.resolved.scenes.map((sceneId) => html`
-          <button
-            class="scene ${this.activatedScene === sceneId ? 'activated' : ''}"
-            @click=${() => this.runScene(sceneId)}
-          >
-            <ha-state-icon .hass=${this.hass} .stateObj=${this.hass.states[sceneId]}></ha-state-icon>
-            <span>${displayName(this.hass, sceneId, this.areaName)}</span>
-          </button>
-        `)}
-      </section>
-    `;
-  }
-
-  runScene(sceneId) {
-    activateScene(this.hass, sceneId);
-    this.activatedScene = sceneId;
-    setTimeout(() => (this.activatedScene = undefined), SCENE_FLASH_MS);
   }
 
   /** A click on the dialog element itself (not its content) is a click on the backdrop. */

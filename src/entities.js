@@ -2,6 +2,9 @@ import { Source } from './const.js';
 
 const LIGHT_DOMAIN = 'light';
 const SCENE_DOMAIN = 'scene';
+const SCRIPT_DOMAIN = 'script';
+/** What `include` may add to the light list; included scripts go to the scenes and scripts instead. */
+const MANUAL_LIGHT_DOMAINS = ['light', 'switch'];
 
 /** Returns the domain part of an entity id ("light.kitchen" -> "light"). */
 export const domainOf = (entityId) => entityId.split('.')[0];
@@ -86,8 +89,22 @@ export function candidateLights(hass, config) {
   }
   found.delete(config.group);
   const automatic = [...found].sort(byName(hass));
-  const manual = (config.include ?? []).filter((entityId) => hass.states[entityId] && !found.has(entityId));
+  const manual = includedOf(hass, config, MANUAL_LIGHT_DOMAINS).filter((entityId) => !found.has(entityId));
   return [...automatic, ...manual];
+}
+
+function includedOf(hass, config, domains) {
+  return (config.include ?? []).filter((entityId) => hass.states[entityId] && domains.includes(domainOf(entityId)));
+}
+
+/**
+ * Scripts assigned to the area, plus scripts added by hand.
+ * Scripts that merely touch a light are not collected: that would pull in notification and helper scripts.
+ */
+export function candidateScripts(hass, config) {
+  const found = new Set(entitiesInArea(hass, config.area, SCRIPT_DOMAIN));
+  includedOf(hass, config, [SCRIPT_DOMAIN]).forEach((entityId) => found.add(entityId));
+  return [...found].sort(byName(hass));
 }
 
 /** Scenes of the area plus scenes that switch one of the card's lights. */
@@ -102,10 +119,11 @@ export function candidateScenes(hass, config, lightIds) {
 }
 
 /**
- * Lights and scenes the card shows.
+ * Lights, scenes and scripts the card shows.
  * A light that is a member of a listed group is nested under that group instead of standing alone,
  * so the same lamp never appears twice.
- * @returns {{ lights: {entityId: string, members: string[]}[], scenes: string[], lightIds: string[] }}
+ * @returns {{ lights: {entityId: string, members: string[]}[], scenes: string[], scripts: string[],
+ *   lightIds: string[] }}
  */
 export function resolveCard(hass, config) {
   const excluded = new Set(config.exclude ?? []);
@@ -118,5 +136,6 @@ export function resolveCard(hass, config) {
   });
   const topLevel = lights.filter((light) => !nested.has(light.entityId));
   const scenes = candidateScenes(hass, config, lightIds).filter((entityId) => !excluded.has(entityId));
-  return { lights: topLevel, scenes, lightIds };
+  const scripts = candidateScripts(hass, config).filter((entityId) => !excluded.has(entityId));
+  return { lights: topLevel, scenes, scripts, lightIds };
 }

@@ -22,6 +22,10 @@ export const setKelvin = (hass, entityId, kelvin) =>
 export const setHueSaturation = (hass, entityId, hue, saturation) =>
   hass.callService('light', 'turn_on', { entity_id: entityId, hs_color: [hue, saturation] });
 
+/** script.turn_on returns at once; calling script.<name> directly would wait until the script has finished. */
+export const runScript = (hass, entityId, variables = {}) =>
+  hass.callService('script', 'turn_on', { entity_id: entityId, variables });
+
 export const activateScene = (hass, entityId) => hass.callService('scene', 'turn_on', { entity_id: entityId });
 
 /**

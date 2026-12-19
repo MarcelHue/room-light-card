@@ -103,32 +103,6 @@ export const dialogStyles = css`
     background: none;
   }
 
-  .scenes {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-    gap: 8px;
-  }
-
-  .scene {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-height: 72px;
-    padding: 10px 6px;
-    border: none;
-    border-radius: 12px;
-    background: var(--secondary-background-color);
-    font-size: 0.9em;
-    text-align: center;
-    transition: background 0.2s;
-  }
-
-  .scene.activated {
-    background: var(--primary-color);
-    color: var(--text-primary-color, #fff);
-  }
-
   .lights {
     display: flex;
     flex-direction: column;
