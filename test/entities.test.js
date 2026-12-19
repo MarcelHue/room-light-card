@@ -79,6 +79,12 @@ test('members of a listed group are nested under it, excluded entities are dropp
   assert.deepEqual(resolved.scenes, ['scene.ohne_bereich']);
 });
 
+test('an excluded lamp disappears from its group as well', () => {
+  const config = { area: 'wohnzimmer', group: 'light.wohnzimmer_alle', exclude: ['light.wohnzimmer_spot_2'] };
+  const spots = resolveCard(makeHass(), config).lights.find((light) => light.entityId === 'light.wohnzimmer_spots');
+  assert.deepEqual(spots.members, ['light.wohnzimmer_spot_1']);
+});
+
 test('display name drops the area prefix', () => {
   assert.equal(displayName(makeHass(), 'light.wohnzimmer_sofa', 'Wohnzimmer'), 'Sofa');
 });

@@ -70,11 +70,36 @@ class RoomLightCard extends LitElement {
     return this.config.icon || this.hass.areas?.[this.config.area]?.icon || DEFAULT_ICON;
   }
 
+  /**
+   * Which entities belong to the card only changes with the registries or the config,
+   * not with every state update, so the lookup is cached on their identity.
+   */
+  resolve() {
+    const key = [this.hass.entities, this.hass.devices, this.hass.areas, this.config];
+    const isCached = this.resolvedCache?.key.every((part, index) => part === key[index]);
+    if (!isCached) {
+      const value = resolveCard(this.hass, this.config);
+      const watchedIds = new Set([...value.lightIds, ...leafLightIds(value), ...value.scenes, this.config.group]);
+      this.resolvedCache = { key, value, watchedIds };
+    }
+    return this.resolvedCache.value;
+  }
+
+  /** Every state change in HA sets a new `hass`; redraw only when one of this card's entities changed. */
+  shouldUpdate(changed) {
+    const previousHass = changed.get('hass');
+    if (changed.size > 1 || !previousHass || !this.resolvedCache || previousHass.entities !== this.hass.entities) {
+      return true;
+    }
+    const hasChanged = (entityId) => previousHass.states[entityId] !== this.hass.states[entityId];
+    return [...this.resolvedCache.watchedIds].some(hasChanged);
+  }
+
   render() {
     if (!this.hass || !this.config) {
       return html``;
     }
-    const resolved = resolveCard(this.hass, this.config);
+    const resolved = this.resolve();
     const leafIds = leafLightIds(resolved);
     const leafStates = leafIds.map((entityId) => this.hass.states[entityId]).filter(Boolean);
     const onStates = leafStates.filter(isOn);

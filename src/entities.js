@@ -112,7 +112,7 @@ export function resolveCard(hass, config) {
   const lightIds = candidateLights(hass, config).filter((entityId) => !excluded.has(entityId));
   const nested = new Set();
   const lights = lightIds.map((entityId) => {
-    const members = groupMembers(hass, entityId).filter((memberId) => memberId !== entityId);
+    const members = groupMembers(hass, entityId).filter((memberId) => memberId !== entityId && !excluded.has(memberId));
     members.forEach((memberId) => nested.add(memberId));
     return { entityId, members };
   });

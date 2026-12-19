@@ -1,5 +1,5 @@
 export const CARD_TYPE = 'room-light-card';
-export const CARD_VERSION = '0.1.0';
+export const CARD_VERSION = '0.1.1';
 
 /** Where the card takes its lights from. */
 export const Source = Object.freeze({

@@ -20,11 +20,20 @@ class RoomLightDialog extends LitElement {
     resolved: { attribute: false },
     mainSwitchIds: { attribute: false },
     activatedScene: { state: true },
+    isOpen: { state: true },
   };
 
   static styles = dialogStyles;
 
-  open() {
+  constructor() {
+    super();
+    this.isOpen = false;
+  }
+
+  /** The content is only rendered while open, so closed popups cost nothing on state updates. */
+  async open() {
+    this.isOpen = true;
+    await this.updateComplete;
     this.renderRoot.querySelector('dialog')?.showModal();
   }
 
@@ -33,12 +42,12 @@ class RoomLightDialog extends LitElement {
   }
 
   render() {
-    if (!this.hass || !this.resolved) {
+    if (!this.isOpen || !this.hass || !this.resolved) {
       return html`<dialog></dialog>`;
     }
     const anyOn = this.mainSwitchIds.some((entityId) => isOn(this.hass.states[entityId]));
     return html`
-      <dialog @click=${this.closeOnBackdrop}>
+      <dialog @click=${this.closeOnBackdrop} @close=${() => (this.isOpen = false)}>
         <div class="content">
           <header>
             <h2>${this.title}</h2>
