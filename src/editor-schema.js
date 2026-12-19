@@ -1,0 +1,38 @@
+import { Source } from './const.js';
+
+/** ha-form schema of the card editor; the exclude list has its own checklist below the form. */
+export const FORM_SCHEMA = [
+  { name: 'area', selector: { area: {} } },
+  { name: 'group', selector: { entity: { filter: { domain: 'light' } } } },
+  {
+    name: 'source',
+    selector: {
+      select: {
+        mode: 'dropdown',
+        options: [
+          { value: Source.AREA, label: 'Lichter des Bereichs' },
+          { value: Source.GROUP, label: 'Mitglieder der Gruppe' },
+          { value: Source.BOTH, label: 'Bereich und Gruppe' },
+        ],
+      },
+    },
+  },
+  {
+    type: 'grid',
+    name: '',
+    schema: [
+      { name: 'name', selector: { text: {} } },
+      { name: 'icon', selector: { icon: {} } },
+    ],
+  },
+  { name: 'include', selector: { entity: { multiple: true, filter: { domain: ['light', 'switch'] } } } },
+];
+
+export const FORM_LABELS = {
+  area: { label: 'Bereich', helper: 'Lichter und Szenen dieses Bereichs werden automatisch übernommen.' },
+  group: { label: 'Lichtgruppe', helper: 'Hauptschalter der Karte; je nach Quelle liefert sie auch die Lichter.' },
+  source: { label: 'Lichter holen aus', helper: 'Ohne Angabe: Bereich, falls gesetzt, sonst Gruppe.' },
+  name: { label: 'Name (optional)' },
+  icon: { label: 'Symbol (optional)' },
+  include: { label: 'Zusätzlich anzeigen', helper: 'z. B. Steckdosen, an denen eine Lampe hängt.' },
+};

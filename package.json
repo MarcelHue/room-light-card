@@ -1,0 +1,20 @@
+{
+  "name": "room-light-card",
+  "version": "0.1.0",
+  "description": "Home Assistant Lovelace card for the lights and scenes of a room, with a slider-based popup.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/room-light-card.js --bundle --minify --format=esm --target=es2021 --outfile=dist/room-light-card.js",
+    "watch": "esbuild src/room-light-card.js --bundle --format=esm --target=es2021 --outfile=dist/room-light-card.js --watch",
+    "lint": "eslint .",
+    "test": "node --test \"test/**/*.test.js\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
